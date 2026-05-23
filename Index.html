@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlirtVibe — Join the Exclusive Waitlist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <!-- Chart.js will be loaded dynamically in admin panel -->
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .heading-font { font-family: 'Playfair Display', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #7C3AED 0%, #DB2777 100%); }
+    .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-black text-white min-h-screen">
+
+  <!-- NAV -->
+  <nav class="fixed top-0 w-full bg-black/80 backdrop-blur-md z-50 border-b border-zinc-800">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+      <h1 onclick="switchView('public')" class="text-3xl font-bold heading-font bg-gradient-to-r from-pink-500 to-violet-500 bg-clip-text text-transparent cursor-pointer">FlirtVibe</h1>
+      <div class="flex items-center gap-6">
+        <button onclick="switchView('public')" class="hover:text-pink-400 transition">Home</button>
+        <button onclick="switchView('about')" class="hover:text-pink-400 transition">About</button>
+        <button onclick="showAdminLoginModal()" class="px-6 py-2 bg-white/10 hover:bg-white/20 rounded-2xl transition">Admin Login</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PUBLIC VIEW -->
+  <div id="publicView">
+    <!-- Hero -->
+    <section class="gradient-bg pt-32 pb-20">
+      <div class="max-w-4xl mx-auto text-center px-6">
+        <h1 class="text-6xl md:text-7xl font-bold heading-font leading-tight mb-6">The Ultimate<br>Flirt Experience</h1>
+        <p class="text-2xl text-pink-200 mb-10">Exclusive content. Real connections. Sensual vibes.</p>
+        <button onclick="document.getElementById('joinSection').scrollIntoView({ behavior: 'smooth' })" 
+                class="px-10 py-5 text-xl font-semibold bg-white text-black rounded-3xl hover:scale-105 transition">
+          Join the Waitlist →
+        </button>
+      </div>
+    </section>
+
+    <!-- About (hidden by default) -->
+    <section id="aboutSection" class="py-20 bg-zinc-950 hidden">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-5xl font-bold heading-font text-center mb-16">What is FlirtVibe?</h2>
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div class="space-y-8">
+            <div class="flex gap-6"><div class="w-14 h-14 bg-pink-500/20 rounded-2xl flex items-center justify-center"><i class="fas fa-lock text-3xl text-pink-400"></i></div><div><h3 class="text-2xl font-semibold mb-2">Exclusive Content</h3><p class="text-zinc-400">Premium photos, videos &amp; live experiences.</p></div></div>
+            <div class="flex gap-6"><div class="w-14 h-14 bg-violet-500/20 rounded-2xl flex items-center justify-center"><i class="fas fa-heart text-3xl text-violet-400"></i></div><div><h3 class="text-2xl font-semibold mb-2">Real Connections</h3><p class="text-zinc-400">Direct &amp; private interactions.</p></div></div>
+            <div class="flex gap-6"><div class="w-14 h-14 bg-rose-500/20 rounded-2xl flex items-center justify-center"><i class="fas fa-crown text-3xl text-rose-400"></i></div><div><h3 class="text-2xl font-semibold mb-2">Creator First</h3><p class="text-zinc-400">Fair earnings and full control.</p></div></div>
+          </div>
+          <div class="glass rounded-3xl p-10 border border-white/10">
+            <h3 class="text-3xl font-semibold mb-8 text-center">Why Join Us?</h3>
+            <ul class="space-y-6 text-lg">
+              <li class="flex items-start gap-4"><i class="fas fa-check text-pink-400 mt-1"></i> Early access to top creators</li>
+              <li class="flex items-start gap-4"><i class="fas fa-check text-pink-400 mt-1"></i> Secure &amp; private platform</li>
+              <li class="flex items-start gap-4"><i class="fas fa-check text-pink-400 mt-1"></i> Built for the bold</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Waitlist Form -->
+    <section id="joinSection" class="py-20 bg-zinc-900">
+      <div class="max-w-md mx-auto px-6">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold heading-font mb-4">Join the Waitlist</h2>
+          <p class="text-zinc-400">Be among the first when we launch</p>
+        </div>
+
+        <form id="waitlistForm" class="space-y-6 bg-zinc-950 p-10 rounded-3xl border border-zinc-800">
+          <div><label class="block text-sm font-medium mb-2">Full Name</label><input type="text" id="name" required class="w-full px-6 py-5 bg-zinc-900 border border-zinc-700 rounded-2xl focus:border-pink-500"></div>
+          <div><label class="block text-sm font-medium mb-2">Email Address</label><input type="email" id="email" required class="w-full px-6 py-5 bg-zinc-900 border border-zinc-700 rounded-2xl focus:border-pink-500"></div>
+          <div><label class="block text-sm font-medium mb-2">WhatsApp Number</label><input type="tel" id="whatsapp" placeholder="+234 XXX XXX XXXX" required class="w-full px-6 py-5 bg-zinc-900 border border-zinc-700 rounded-2xl focus:border-pink-500"></div>
+          <div><label class="block text-sm font-medium mb-2">Gender</label>
+            <select id="gender" required class="w-full px-6 py-5 bg-zinc-900 border border-zinc-700 rounded-2xl focus:border-pink-500">
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <button type="submit" id="submitBtn" class="w-full py-6 text-xl font-semibold bg-gradient-to-r from-pink-500 to-violet-600 rounded-3xl hover:brightness-110">Join the Waitlist Now</button>
+        </form>
+
+        <div id="successMsg" class="hidden mt-8 text-center text-green-400">
+          <i class="fas fa-check-circle text-5xl mb-4"></i>
+          <p class="text-2xl font-medium">You're on the list!</p>
+          <p class="text-zinc-400 mt-2">We'll notify you at launch.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div class="bg-zinc-900 rounded-3xl p-10 w-full max-w-md">
+      <h2 class="text-3xl font-bold mb-8 text-center">Admin Login</h2>
+      <div class="space-y-6">
+        <input type="email" id="adminEmail" placeholder="Admin Email" class="w-full px-6 py-5 bg-zinc-800 rounded-2xl">
+        <input type="password" id="adminPassword" placeholder="Password" class="w-full px-6 py-5 bg-zinc-800 rounded-2xl">
+        <button onclick="loginAdmin()" class="w-full py-5 bg-pink-600 hover:bg-pink-700 rounded-2xl font-semibold">Login</button>
+        <button onclick="hideAdminLoginModal()" class="w-full py-5 text-zinc-400">Cancel</button>
+        <p class="text-xs text-zinc-500 text-center mt-4">Create an admin user in Firebase Auth first.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="adminView" class="hidden min-h-screen bg-zinc-950">
+    <div class="flex h-screen">
+      <!-- Sidebar -->
+      <div class="w-72 bg-black border-r border-zinc-800 flex flex-col p-6">
+        <h1 class="text-3xl font-bold heading-font mb-12 text-pink-500">FlirtVibe</h1>
+        <nav class="flex flex-col gap-4">
+          <button onclick="showAdminTab('dashboard')" id="tabDashboardBtn" class="text-left px-4 py-3 rounded-xl bg-zinc-800 font-semibold transition">📊 Dashboard</button>
+          <button onclick="showAdminTab('waitlist')" id="tabWaitlistBtn" class="text-left px-4 py-3 rounded-xl hover:bg-zinc-800 transition">📋 Waitlist</button>
+        </nav>
+        <button onclick="logoutAdmin()" class="mt-auto py-4 text-red-400 hover:bg-red-900/30 rounded-2xl transition">Logout</button>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-1 p-8 overflow-auto">
+        <!-- Dashboard Tab -->
+        <div id="adminDashboardTab">
+          <h2 class="text-4xl font-semibold mb-10">Dashboard Overview</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-zinc-900 p-6 rounded-2xl">
+              <p class="text-zinc-400">Total Signups</p>
+              <p id="totalSignups" class="text-4xl font-bold">0</p>
+            </div>
+            <div class="bg-zinc-900 p-6 rounded-2xl">
+              <p class="text-zinc-400">Today</p>
+              <p id="todaySignups" class="text-4xl font-bold">0</p>
+            </div>
+            <div class="bg-zinc-900 p-6 rounded-2xl">
+              <p class="text-zinc-400">This Week</p>
+              <p id="weekSignups" class="text-4xl font-bold">0</p>
+            </div>
+          </div>
+          <div class="bg-zinc-900 p-6 rounded-2xl mb-10">
+            <h3 class="text-xl font-semibold mb-4">Gender Distribution</h3>
+            <canvas id="genderChart" height="300"></canvas>
+          </div>
+        </div>
+
+        <!-- Waitlist Tab (hidden) -->
+        <div id="adminWaitlistTab" class="hidden">
+          <h2 class="text-4xl font-semibold mb-10">All Waitlist Entries</h2>
+          <div class="overflow-x-auto bg-zinc-900 rounded-2xl p-6">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-zinc-700">
+                  <th class="py-3 px-4">Name</th>
+                  <th class="py-3 px-4">Email</th>
+                  <th class="py-3 px-4">WhatsApp</th>
+                  <th class="py-3 px-4">Gender</th>
+                  <th class="py-3 px-4">Date</th>
+                </tr>
+              </thead>
+              <tbody id="waitlistTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== FIREBASE CONFIG ====================
+    // IMPORTANT: Enable Firestore in your Firebase console and set rules to allow public writes.
+    // Example rules (test mode):
+    // rules_version = '2';
+    // service cloud.firestore {
+    //   match /databases/{database}/documents {
+    //     match /{document=**} {
+    //       allow read, write: if true;
+    //     }
+    //   }
+    // }
+    // Also create an admin user in Firebase Authentication (Email/Password) to login.
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDg9r_1hxnlJKl5tdygkko0Eg1qJXoZKA",
+      authDomain: "flirtvibe-7bcbc.firebaseapp.com",
+      projectId: "flirtvibe-7bcbc",
+      storageBucket: "flirtvibe-7bcbc.firebasestorage.app",
+      messagingSenderId: "576826782452",
+      appId: "1:576826782452:web:b10a38f1d3b097810fe4a1"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let waitlistData = [];
+    let genderChartInstance = null;
+    let chartLoaded = false;
+
+    // ====================== VIEW SWITCHING ======================
+    function switchView(view) {
+      document.getElementById('publicView').classList.add('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('aboutSection').classList.add('hidden');
+
+      if (view === 'public') {
+        document.getElementById('publicView').classList.remove('hidden');
+        document.getElementById('aboutSection').classList.add('hidden'); // ensure about is hidden
+      } else if (view === 'about') {
+        document.getElementById('publicView').classList.remove('hidden'); // public remains visible
+        document.getElementById('aboutSection').classList.remove('hidden');
+      }
+      // admin view is shown separately after login
+    }
+
+    // ====================== WAITLIST FORM ======================
+    document.getElementById('waitlistForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const btn = document.getElementById('submitBtn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      try {
+        await db.collection('waitlist').add({
+          name: document.getElementById('name').value.trim(),
+          email: document.getElementById('email').value.trim().toLowerCase(),
+          whatsapp: document.getElementById('whatsapp').value.trim(),
+          gender: document.getElementById('gender').value,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+          createdAt: new Date() // fallback if serverTimestamp is null
+        });
+
+        document.getElementById('successMsg').classList.remove('hidden');
+        e.target.reset();
+      } catch (err) {
+        console.error('Waitlist submission error:', err);
+        alert("Submission failed. " + (err.message || "Please check your internet and try again."));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    });
+
+    // ====================== ADMIN AUTH ======================
+    function showAdminLoginModal() {
+      document.getElementById('adminLoginModal').classList.remove('hidden');
+    }
+
+    function hideAdminLoginModal() {
+      document.getElementById('adminLoginModal').classList.add('hidden');
+    }
+
+    async function loginAdmin() {
+      const email = document.getElementById('adminEmail').value;
+      const password = document.getElementById('adminPassword').value;
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        hideAdminLoginModal();
+        document.getElementById('publicView').classList.add('hidden');
+        document.getElementById('adminView').classList.remove('hidden');
+        loadDashboardData();
+        showAdminTab('dashboard'); // reset tab
+      } catch (err) {
+        alert('Login failed: ' + err.message);
+        console.error(err);
+      }
+    }
+
+    function logoutAdmin() {
+      auth.signOut();
+      document.getElementById('adminView').classList.add('hidden');
+      switchView('public');
+    }
+
+    // Listen for auth state changes (auto-show admin if already logged in)
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        // user is signed in, show admin panel
+        document.getElementById('publicView').classList.add('hidden');
+        document.getElementById('adminView').classList.remove('hidden');
+        loadDashboardData();
+      } else {
+        // signed out, ensure admin view hidden
+        document.getElementById('adminView').classList.add('hidden');
+      }
+    });
+
+    // ====================== ADMIN TABS ======================
+    function showAdminTab(tab) {
+      document.getElementById('adminDashboardTab').classList.add('hidden');
+      document.getElementById('adminWaitlistTab').classList.add('hidden');
+      document.getElementById('tabDashboardBtn').classList.remove('bg-zinc-800');
+      document.getElementById('tabWaitlistBtn').classList.remove('bg-zinc-800');
+
+      if (tab === 'dashboard') {
+        document.getElementById('adminDashboardTab').classList.remove('hidden');
+        document.getElementById('tabDashboardBtn').classList.add('bg-zinc-800');
+        // Chart might need re-render after data load; loadDashboardData handles it
+      } else if (tab === 'waitlist') {
+        document.getElementById('adminWaitlistTab').classList.remove('hidden');
+        document.getElementById('tabWaitlistBtn').classList.add('bg-zinc-800');
+        populateWaitlistTable();
+      }
+    }
+
+    // ====================== DASHBOARD DATA LOADING ======================
+    async function loadDashboardData() {
+      try {
+        const snapshot = await db.collection('waitlist').orderBy('timestamp', 'desc').get();
+        waitlistData = [];
+        snapshot.forEach(doc => {
+          waitlistData.push({ id: doc.id, ...doc.data() });
+        });
+
+        updateStats();
+        renderGenderChart();
+        // also pre-populate table in case user switches tab
+        populateWaitlistTable();
+      } catch (err) {
+        console.error('Dashboard load error:', err);
+        alert('Error loading dashboard data. Check Firestore permissions.');
+      }
+    }
+
+    function updateStats() {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const weekStart = new Date(now);
+      weekStart.setDate(now.getDate() - now.getDay()); // Sunday
+
+      let total = waitlistData.length;
+      let todayCount = 0;
+      let weekCount = 0;
+
+      waitlistData.forEach(entry => {
+        const date = entry.timestamp ? entry.timestamp.toDate() : (entry.createdAt ? new Date(entry.createdAt) : null);
+        if (date) {
+          if (date >= todayStart) todayCount++;
+          if (date >= weekStart) weekCount++;
+        }
+      });
+
+      document.getElementById('totalSignups').textContent = total;
+      document.getElementById('todaySignups').textContent = todayCount;
+      document.getElementById('weekSignups').textContent = weekCount;
+    }
+
+    async function renderGenderChart() {
+      // Load Chart.js dynamically if not already loaded
+      if (!chartLoaded) {
+        await loadChartJS();
+        chartLoaded = true;
+      }
+
+      const genderCounts = {};
+      waitlistData.forEach(entry => {
+        const g = entry.gender || 'Unknown';
+        genderCounts[g] = (genderCounts[g] || 0) + 1;
+      });
+
+      const labels = Object.keys(genderCounts);
+      const data = Object.values(genderCounts);
+      const ctx = document.getElementById('genderChart').getContext('2d');
+
+      if (genderChartInstance) genderChartInstance.destroy();
+
+      genderChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            backgroundColor: ['#ec4899', '#8b5cf6', '#f43f5e', '#d946ef'],
+            borderColor: '#18181b',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { labels: { color: '#a1a1aa' } }
+          }
+        }
+      });
+    }
+
+    function loadChartJS() {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    function populateWaitlistTable() {
+      const tbody = document.getElementById('waitlistTableBody');
+      tbody.innerHTML = '';
+      waitlistData.forEach(entry => {
+        const dateStr = entry.timestamp 
+          ? entry.timestamp.toDate().toLocaleDateString() 
+          : (entry.createdAt ? new Date(entry.createdAt).toLocaleDateString() : '-');
+        const row = document.createElement('tr');
+        row.className = 'border-b border-zinc-800';
+        row.innerHTML = `
+          <td class="py-3 px-4">${escapeHtml(entry.name || '')}</td>
+          <td class="py-3 px-4">${escapeHtml(entry.email || '')}</td>
+          <td class="py-3 px-4">${escapeHtml(entry.whatsapp || '')}</td>
+          <td class="py-3 px-4">${escapeHtml(entry.gender || '')}</td>
+          <td class="py-3 px-4">${dateStr}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ====================== INITIALIZATION ======================
+    window.onload = () => {
+      // If a user is already signed in, auth state listener will show admin panel.
+      // Otherwise show public view.
+      if (!auth.currentUser) {
+        switchView('public');
+      }
+    };
+  </script>
+</body>
+</html>
